@@ -1,12 +1,15 @@
 "use client"
 import {useState, useEffect} from "react"
 import {supabaseClient} from "@/lib/supabase-client"
+import { Button } from "@/components/ui/button"
+import {AddStudentDialog} from "./_components/AddStudentDialog"
 
 export default function Home() {
   const [names, setNames] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
   const [teacher, setTeacher] = useState("");
   const [classes, setClasses] = useState([]);
+  const [isOpen, setIsOpen] = useState(false)
 
   const DB = supabaseClient();
 
@@ -32,18 +35,21 @@ export default function Home() {
 
   useEffect(() => {
     const setData = async () => {
-      const response = await DB.from("class").select("*");
+      const response = await DB.from('class').select('*');
       setData(response.data);
     };
     setData();
   }, []);
+  const openDialog = () => {
+    setIsOpen = (true)
+  }
 
   return (
     <>
       <input placeholder="name" onChange={handleName} value={names} />
       <input placeholder="room number" onChange={handleRoomNumber} value={roomNumber} />
       <input placeholder="teacher name" onChange={handleTeacherName} value={teacher} />
-      <button onClick={createClasses}>create class</button>
+      <button onClick={openDialog}>create class</button>
       {classes.map((item)=>{
         return (
           <div key={item.id}>
@@ -51,6 +57,7 @@ export default function Home() {
           </div>
         )
       })}
+     
     </>
   );
 }   
